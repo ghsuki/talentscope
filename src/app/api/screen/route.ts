@@ -107,7 +107,15 @@ export async function POST(request: NextRequest) {
         throw new Error('Unexpected non-text response from model')
       }
 
-      const parsed = JSON.parse(rawContent.text)
+      let jsonText = rawContent.text
+
+      // Strip markdown code fences if present
+      const jsonMatch = jsonText.match(/```(?:json)?\s*([\s\S]*?)```/)
+      if (jsonMatch) {
+        jsonText = jsonMatch[1].trim()
+      }
+
+      const parsed = JSON.parse(jsonText)
       const validated = ScreeningResultSchema.parse(parsed)
       results.push(validated)
     } catch (err) {
